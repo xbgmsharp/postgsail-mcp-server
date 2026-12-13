@@ -1,8 +1,24 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8"/>
+    <link rel="icon" href="/favicon.ico"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="theme-color" content="#000000"/>
+    <meta name="description" content="PostgSail effortlessly logs your voyages, automatically capturing your trips, moorages, dockings and anchorages with no additional need to stop/start anything. Built for sailors, motorboats and commercial uses."/>
+    <link rel="canonical" href="https://mcp.openplotter.cloud/"/>
+    <link rel="apple-touch-icon" href="/logo192.png"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="PostgSail"/>
+    <meta property="og:url" content="https://mcp.openplotter.cloud/"/>
+    <meta property="og:title" content="PostgSail MCP Server - ask your boat a question"/>
+    <meta property="og:description" content="Model Context Protocol server for PostgSail. Connect Claude, ChatGPT or Le Chat and query your own logbooks, moorages and live vessel status in plain language."/>
+    <meta property="og:image:alt" content="PostgSail - the automatic logbook for your boat"/>
+    <meta name="twitter:title" content="PostgSail MCP Server - ask your boat a question"/>
+    <meta name="twitter:description" content="Connect an AI assistant to your own vessel data over MCP."/>    <meta property="og:image" content="https://postgsail.eu/social-card.png"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:image" content="https://postgsail.eu/social-card.png"/>
   <title>PostgSail MCP Server</title>
   <style>
     body {
@@ -54,7 +70,7 @@
     <strong>🚀 Server Info</strong>
     <ul>
       <li><strong>Name:</strong> postgsail-server</li>
-      <li><strong>Version:</strong> 0.0.9</li>
+      <li><strong>Version:</strong> 0.0.10</li>
       <li><strong>Protocol:</strong> MCP (Model Context Protocol)</li>
       <li><strong>Transport:</strong> HTTP with JSON-RPC 2.0</li>
     </ul>
@@ -66,6 +82,11 @@
       <li><code>POST /mcp</code> - Main MCP endpoint (JSON-RPC 2.0)</li>
       <li><code>GET /health</code> - Health check endpoint</li>
       <li><code>GET /</code> - This page</li>
+      ${OAUTH_ENABLED ? `<li><code>GET /.well-known/oauth-authorization-server</code> - OAuth2 metadata</li>
+      <li><code>GET /authorize</code> - OAuth2 authorization (redirects to Keycloak)</li>
+      <li><code>GET /callback</code> - OAuth2 callback</li>
+      <li><code>POST /token</code> - OAuth2 token endpoint</li>
+      <li><code>POST /token/revoke</code> - OAuth2 token revocation</li>` : ""}
     </ul>
   </div>
 
@@ -84,8 +105,10 @@
 
   <div class="info">
     <strong>🔐 Authentication</strong>
-    <p>Tool execution requires a valid PostgSail JWT token. Include it in the Authorization header:</p>
-    <code>Authorization: Bearer YOUR_POSTGSAIL_MCP_JWT_TOKEN</code>
+    <p>Tool execution requires a valid PostgSail JWT token or an OAuth2 access token.</p>
+    <p><strong>JWT / API-key (self-hosted):</strong> <code>Authorization: Bearer YOUR_POSTGSAIL_JWT_TOKEN</code></p>
+    ${OAUTH_ENABLED ? `<p><strong>OAuth2:</strong> Use the <a href="/authorize" style="color:#2563eb;">Authorization flow</a> to authenticate via Keycloak (supports Google, GitHub, passkey).</p>
+    <p>OAuth2 metadata: <a href="/.well-known/oauth-authorization-server" style="color:#2563eb;">/.well-known/oauth-authorization-server</a></p>` : ""}
   </div>
 
   <div class="endpoint">
@@ -103,6 +126,8 @@
 
   <p style="text-align: center; color: #6b7280; margin-top: 40px;">
     <a href="https://github.com/xbgmsharp/postgsail" target="_blank" style="color: #2563eb; text-decoration: none;">PostgSail on GitHub</a> | 
+    <a href="https://docs.openplotter.cloud/mcp.html" target="_blank" style="color: #2563eb; text-decoration: none;">PostgSail MCP Documentation</a> | 
+    <a href="https://www.npmjs.com/package/signalk-postgsail" target="_blank" style="color: #2563eb; text-decoration: none;">PostgSail Signal K plugin on NPM</a> | 
     <a href="https://modelcontextprotocol.io" target="_blank" style="color: #2563eb; text-decoration: none;">MCP Documentation</a>
   </p>
 </body>
