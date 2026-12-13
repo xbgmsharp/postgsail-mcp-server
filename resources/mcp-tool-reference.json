@@ -177,7 +177,36 @@
       "Use get_stays with arrived/departed for time-at-anchor analysis"
     ],
     "answer_where_am_i_now": [
-      "get_monitoring_live — gives current GPS position, speed, heading, and sensor readings"
+      "1. get_monitoring_live — gives current GPS position, speed, heading, and sensor readings",
+      "2. Check the response timestamp before presenting position or sensor values",
+      "3. If stale (> 15 minutes), report last known position with the timestamp and note the vessel appears offline"
     ]
+  },
+  "degraded_state_handling": {
+    "vessel_offline": {
+      "symptoms": [
+        "get_monitoring_live returns a timestamp older than 15 minutes",
+        "get_vessels shows online: false",
+        "get_monitoring_live returns no data"
+      ],
+      "what_to_say": "Your vessel appears to be offline or out of connectivity range. The last data I have is from [timestamp]. I can still answer questions about your logbook, stays, moorages, and historical sensor data.",
+      "what_to_offer_instead": [
+        "get_last_log",
+        "get_stays",
+        "get_monitoring_history"
+      ]
+    },
+    "stale_sensor_readings": {
+      "rule": "Always include the data timestamp when presenting any live sensor value (position, battery, depth, wind)",
+      "example_good": "As of 14:32 UTC (2 hours ago), your battery was at 87% — the vessel may be offline since then.",
+      "example_bad": "Your battery is at 87%."
+    },
+    "community_features_not_available": {
+      "affected_tools": [
+        "find_similar_trips"
+      ],
+      "what_to_say": "This community feature is not yet available. I can help you explore your own sailing data instead.",
+      "do_not": "Call the tool and surface a raw error or empty result to the user."
+    }
   }
 }
