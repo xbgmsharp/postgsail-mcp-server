@@ -593,6 +593,44 @@ class PostgSailClient {
     });
   }
  
+  // =========================================================================
+  // FRIENDS / FLEET
+  // =========================================================================
+
+  /** friends_view — unified AIS + PostgSail friends with live positions */
+  async getFriends({
+    state,
+    source,
+    limit = 50,
+    offset = 0,
+  }: {
+    state?: "visible" | "pending" | "unavailable";
+    source?: "ais" | "postgsail";
+    limit?: number;
+    offset?: number;
+  } = {}) {
+    const filters: string[] = [];
+    if (state) filters.push(`state=eq.${state}`);
+    if (source) filters.push(`source=eq.${source}`);
+    const qs = filters.length ? `&${filters.join("&")}` : "";
+    return this.request(`friends_view?limit=${limit}&offset=${offset}${qs}`, {
+      headers: { Prefer: "count=exact" },
+    });
+  }
+
+  /** followers_view — vessels following the current vessel */
+  async getFollowers({
+    limit = 50,
+    offset = 0,
+  }: {
+    limit?: number;
+    offset?: number;
+  } = {}) {
+    return this.request(`followers_view?limit=${limit}&offset=${offset}`, {
+      headers: { Prefer: "count=exact" },
+    });
+  }
+
   /** mcp_community_hotspots_fn — trips that transited a waypoint/strait */
   async getHotspots({
     waypoint_h3,

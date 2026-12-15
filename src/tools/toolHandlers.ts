@@ -574,6 +574,36 @@ export async function handleToolCall(params: any, client: PostgSailClient) {
         return { content: [{ type: "text", text: JSON.stringify(hotspotsData, null, 2) }] };
       }
 
+      // =========================================================================
+      // FRIENDS / FLEET
+      // =========================================================================
+      case "get_friends": {
+        const result = await client.getFriends({
+          state:  args?.state  as "visible" | "pending" | "unavailable" | undefined,
+          source: args?.source as "ais" | "postgsail" | undefined,
+          limit:  (args?.limit  as number) ?? 50,
+          offset: (args?.offset as number) ?? 0,
+        });
+        const friends = unwrapArray(result, "friends").map((f: any) => {
+          const { geojson, ...rest } = f;
+          return rest;
+        });
+        return {
+          content: [{ type: "text", text: JSON.stringify(friends, null, 2) + paginationNote(result) }],
+        };
+      }
+
+      case "get_followers": {
+        const result = await client.getFollowers({
+          limit:  (args?.limit  as number) ?? 50,
+          offset: (args?.offset as number) ?? 0,
+        });
+        const followers = unwrapArray(result, "followers");
+        return {
+          content: [{ type: "text", text: JSON.stringify(followers, null, 2) + paginationNote(result) }],
+        };
+      }
+
       default:
         throw new Error(`Unknown tool: ${name}`);
     }

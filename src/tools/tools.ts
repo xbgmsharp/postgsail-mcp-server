@@ -497,6 +497,70 @@ const toolDefinitions: Tool[] = [
     },
   },
   // =========================================================================
+  // FRIENDS / FLEET
+  // =========================================================================
+  {
+    name: "get_friends",
+    title: "Get friends and fleet positions",
+    description:
+      "Returns the vessels you follow, combining live AIS positions and PostgSail data into one list. " +
+      "Each entry includes label, MMSI, source (ais/postgsail), state (visible/pending/unavailable), " +
+      "current position (lat/lng), position age, speed over ground (kn), course, and distance from your vessel (nm).\n\n" +
+      "Filter by state to focus on friends currently visible/active, or by source to see AIS-only friends.\n\n" +
+      "Use when asked: 'where are my friends?', 'which of my fleet is nearby?', " +
+      "'who is sailing right now?', 'is [boat name] underway?', " +
+      "'which friends left the dock recently?', 'morning update on the fleet'.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        state: {
+          type: "string",
+          enum: ["visible", "pending", "unavailable"],
+          description: "Filter by follow state. Omit to return all.",
+        },
+        source: {
+          type: "string",
+          enum: ["ais", "postgsail"],
+          description: "Filter by data source. Omit to return both.",
+        },
+        limit: {
+          type: "number",
+          description: "Maximum number of results (default: 50)",
+          default: 50,
+        },
+        offset: {
+          type: "number",
+          description: "Pagination offset (default: 0)",
+          default: 0,
+        },
+      },
+    },
+  },
+  {
+    name: "get_followers",
+    title: "Get vessels following you",
+    description:
+      "Returns the list of vessels that follow your boat on PostgSail. " +
+      "Shows follower vessel name, MMSI, when they started following, and whether a mutual follow is possible. " +
+      "Returns an empty list if your vessel has no MMSI registered.\n\n" +
+      "Use when asked: 'who is following my boat?', 'who is tracking us?', 'my followers'.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: {
+          type: "number",
+          description: "Maximum number of results (default: 50)",
+          default: 50,
+        },
+        offset: {
+          type: "number",
+          description: "Pagination offset (default: 0)",
+          default: 0,
+        },
+      },
+    },
+  },
+  // =========================================================================
   // COMMUNITY DATA — sailors who opted into public sharing
   // =========================================================================
   {
