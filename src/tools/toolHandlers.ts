@@ -427,7 +427,7 @@ export async function handleToolCall(params: any, client: PostgSailClient) {
 
       case "get_user_context": {
         const contextData = await client.getContext();
-        if (!contextData.context) throw new Error("No sailor data found");
+        if (!contextData.context) throw new Error("No vessel found. Please connect your boat to PostgSail first before using this tool.");
         return {
           content: [{ type: "text", text: JSON.stringify(contextData.context, null, 2) }],
         };
