@@ -37,7 +37,7 @@ import * as oauthTokenStore from "../auth/tokenStore.js";
 const logger = new Logger("HttpServer");
 
 const SERVER_NAME = "postgsail-server";
-const SERVER_VERSION = "0.0.10";
+const SERVER_VERSION = "0.0.11";
 
 const POSTGSAIL_API_URL = process.env.POSTGSAIL_API_URL || "http://localhost:3000/";
 const pgsailClient = new PostgSailClient(POSTGSAIL_API_URL);
@@ -252,7 +252,7 @@ export async function startHttpServer() {
     <strong>🚀 Server Info</strong>
     <ul>
       <li><strong>Name:</strong> postgsail-server</li>
-      <li><strong>Version:</strong> 0.0.10</li>
+      <li><strong>Version:</strong> 0.0.11</li>
       <li><strong>Protocol:</strong> MCP (Model Context Protocol)</li>
       <li><strong>Transport:</strong> HTTP with JSON-RPC 2.0</li>
     </ul>
@@ -335,6 +335,16 @@ export async function startHttpServer() {
     // OAuth2 Authorization Server endpoints (gated by OAUTH_ENABLED=true)
     // -------------------------------------------------------------------------
 
+    // Build the canonical base URL for OAuth metadata documents.
+    // Priority: MCP_BASE_URL env var → X-Forwarded-Proto + host → http + host.
+    // X-Forwarded-Proto is set by Apache/nginx reverse proxies and lets us
+    // advertise https:// even though Node only listens on plain HTTP internally.
+    const getReqBase = () => {
+      if (MCP_BASE_URL) return MCP_BASE_URL.replace(/\/$/, "");
+      const proto = req.headers["x-forwarded-proto"] ?? "http";
+      return `${proto}://${req.headers.host}`.replace(/\/$/, "");
+    };
+
     // RFC 9728 — Protected Resource Metadata (root + path variant for /mcp endpoint)
     // MCP 2025-11-25: clients probe /.well-known/oauth-protected-resource/mcp first,
     // then fall back to /.well-known/oauth-protected-resource.
@@ -348,7 +358,7 @@ export async function startHttpServer() {
         res.end(JSON.stringify({ error: "Not found" }));
         return;
       }
-      const reqBase = `http://${req.headers.host}`.replace(/\/$/, "");
+      const reqBase = getReqBase();
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({
         resource: reqBase,
@@ -367,7 +377,7 @@ export async function startHttpServer() {
         res.end(JSON.stringify({ error: "Not found" }));
         return;
       }
-      const reqBase = `http://${req.headers.host}`.replace(/\/$/, "");
+      const reqBase = getReqBase();
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({
         issuer: reqBase,
@@ -396,7 +406,7 @@ export async function startHttpServer() {
         res.end(JSON.stringify({ error: "Not found" }));
         return;
       }
-      const reqBase = `http://${req.headers.host}`.replace(/\/$/, "");
+      const reqBase = getReqBase();
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({
         issuer: reqBase,
@@ -570,7 +580,7 @@ export async function startHttpServer() {
         });
 
         // Redirect back to the MCP client with iss (RFC 9207, MCP 2026-07-28)
-        const reqBase = `http://${req.headers.host}`.replace(/\/$/, "");
+        const reqBase = getReqBase();
         const redirectParams = new URLSearchParams({ code: mcpCode, iss: reqBase });
         if (pending.clientState) redirectParams.set("state", pending.clientState);
         logger.success(`← /callback | issued MCP auth code | redirecting to client`);
@@ -757,7 +767,7 @@ export async function startHttpServer() {
               if (OAUTH_ENABLED) {
                 // OAuth mode: return HTTP 401 with WWW-Authenticate per MCP 2025-11-25.
                 // resource_metadata points to RFC 9728 discovery doc; scope hints the client.
-                const reqBase = `http://${req.headers.host}`.replace(/\/$/, "");
+                const reqBase = getReqBase();
                 res.writeHead(401, {
                   "Content-Type": "application/json",
                   "WWW-Authenticate": `Bearer resource_metadata="${reqBase}/.well-known/oauth-protected-resource", scope="mcp"`,
